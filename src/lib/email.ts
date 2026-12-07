@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { getJoinRequestRecipients, getOrgRecipients } from "./notifications";
+import { orgRecipientsFor, testBandNote } from "./testBand";
 import { formatRhythm } from "./schedule";
 import { getPaymentTerms } from "./paymentTerms";
 import { sessionPriceCents } from "./billing";
@@ -203,11 +204,12 @@ ${
 export async function sendBookingNotificationToOrg(booking: Booking) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(booking.band_name),
     subject: `Nieuwe boeking: ${booking.band_name} - ${formatDate(booking.slot_date)}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Nieuwe boeking ontvangen</h2>
+        ${await testBandNote(booking.band_name)}
         <p>Er is een nieuwe boeking bevestigd en betaald:</p>
 
         <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
@@ -244,11 +246,12 @@ export async function sendBookingNotificationToOrg(booking: Booking) {
 export async function sendCancellationNotification(booking: Booking, refunded: boolean) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(booking.band_name),
     subject: `Annulering: ${booking.band_name} - ${formatDate(booking.slot_date)}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Boeking geannuleerd</h2>
+        ${await testBandNote(booking.band_name)}
         <p>De volgende boeking is geannuleerd${refunded ? " en er is een refund gestart" : ""}:</p>
 
         <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">
@@ -399,11 +402,12 @@ export async function sendSubscriptionConfirmationEmail(
 export async function sendSubscriptionNotificationToOrg(subscription: Subscription) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(subscription.band_name),
     subject: `Nieuwe vaste reservering: ${subscription.band_name} - ${formatWeekdayDagdeel(subscription)}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Nieuwe vaste reservering</h2>
+        ${await testBandNote(subscription.band_name)}
         <p>Er is een nieuwe vaste reservering aangevraagd. Die is direct actief; de band
         betaalt vooraf per ${config.periodWeeks} weken, de eerste rekening gaat een week voor de
         startdatum uit (of meteen, als die eerder is).</p>
@@ -669,11 +673,12 @@ export async function sendPeriodLapsedEmail(
 export async function sendPeriodLapsedNotificationToOrg(subscription: Subscription) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(subscription.band_name),
     subject: `Vaste reservering vervallen (niet betaald): ${subscription.band_name}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Vaste reservering vervallen wegens niet-betalen</h2>
+        ${await testBandNote(subscription.band_name)}
         <p><strong>${subscription.band_name}</strong> (${subscription.contact_name},
         ${subscription.contact_email}) heeft de periode niet op tijd betaald. Hun dagdeel
         (${formatWeekdayDagdeel(subscription)}) is vrijgegeven en weer beschikbaar.</p>
@@ -768,11 +773,12 @@ export async function sendRepetitionCancelledEmail(
 export async function sendRepetitionCancelledNotificationToOrg(subscription: Subscription, date: string) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(subscription.band_name),
     subject: `Repetitie geannuleerd: ${subscription.band_name}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Repetitie geannuleerd</h2>
+        ${await testBandNote(subscription.band_name)}
         <p><strong>${subscription.band_name}</strong> komt niet op ${formatDate(date)}
         (${formatWeekdayDagdeel(subscription)}). Het dagdeel is vrij voor losse boekingen; deze
         keer wordt niet gerekend (of verrekend op de volgende rekening).</p>
@@ -789,11 +795,12 @@ export async function sendSwapNotificationToOrg(
 ) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(subscription.band_name),
     subject: `Repetitie verplaatst: ${subscription.band_name}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Repetitie verplaatst</h2>
+        ${await testBandNote(subscription.band_name)}
         <p><strong>${subscription.band_name}</strong> heeft de repetitie van
         ${formatDate(originalDate)} verplaatst naar
         ${formatDate(newDate)} (${dagdeelLabel(newDagdeelId)}).</p>
@@ -808,11 +815,12 @@ export async function sendSubscriptionCancellationNotification(
 ) {
   await send({
     from: `${config.organizationName} <${config.senderEmail}>`,
-    to: await getOrgRecipients(),
+    to: await orgRecipientsFor(subscription.band_name),
     subject: `Vaste reservering opgezegd: ${subscription.band_name} - ${formatWeekdayDagdeel(subscription)}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Vaste reservering opgezegd</h2>
+        ${await testBandNote(subscription.band_name)}
         <p>De volgende vaste reservering is opgezegd. Er worden geen betaalverzoeken meer verstuurd.</p>
 
         <table style="border-collapse: collapse; width: 100%; margin: 20px 0;">

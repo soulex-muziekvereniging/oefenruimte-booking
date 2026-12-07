@@ -7,6 +7,7 @@ import PaymentTermsSettings from "./PaymentTermsSettings";
 import FiscalYearSettings from "./FiscalYearSettings";
 import BookingHorizonSettings from "./BookingHorizonSettings";
 import WhatsappSettings from "./WhatsappSettings";
+import TestBandSettings from "./TestBandSettings";
 
 type Recipient = { id: string; email: string };
 type AdminUser = { id: string; email: string; hasPassword: boolean; isMe: boolean };
@@ -274,6 +275,8 @@ export default function AdminSettings() {
           </button>
         </form>
       </section>
+
+      <TestBandSettings />
 
       <section className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5">
         <h2 className="text-lg font-bold mb-1">Beheerders</h2>

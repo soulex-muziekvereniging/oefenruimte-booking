@@ -2,6 +2,7 @@ import { supabase, type Booking } from "./supabase";
 import type { AccessKey } from "./keys";
 import { todayStr } from "./date";
 import { sendKeyLoanCancelledEmail, sendKeyLoanEmail } from "./email";
+import { testEmailFor } from "./testBand";
 
 // Sleuteloverdracht bij losse boekingen (migratie 024). Bij elke bevestigde losse boeking
 // krijgt de sleutelbeheerder een mail. Heeft de band nog geen sleutel, dan wijst het
@@ -11,6 +12,13 @@ import { sendKeyLoanCancelledEmail, sendKeyLoanEmail } from "./email";
 
 const RECIPIENTS_KEY = "key_recipients";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Bij de testband (src/lib/testBand.ts) alleen het testadres, ook als er nog geen
+// sleutelbeheerder is ingesteld: zo is de sleuteloverdracht te testen.
+async function keyRecipientsFor(bandName: string): Promise<string[]> {
+  const testEmail = await testEmailFor(bandName);
+  return testEmail ? [testEmail] : getKeyRecipients();
+}
 
 export async function getKeyRecipients(): Promise<string[]> {
   const { data } = await supabase
@@ -84,7 +92,7 @@ export async function loanedKeyFor(bookingId: string): Promise<AccessKey | null>
 // dat de sleutelbeheerder contact opneemt). Mag de boeking zelf nooit laten mislukken.
 export async function handleKeyForBooking(booking: Booking): Promise<boolean> {
   try {
-    const to = await getKeyRecipients();
+    const to = await keyRecipientsFor(booking.band_name);
     if (to.length === 0) return false;
     const result = await assignKeyForBooking(booking);
     await sendKeyLoanEmail(
@@ -107,7 +115,7 @@ export async function handleKeyForBooking(booking: Booking): Promise<boolean> {
 // band nog een boeking, dan gaat de uitlening over naar die boeking.
 export async function handleKeyForCancelledBooking(booking: Booking): Promise<void> {
   try {
-    const to = await getKeyRecipients();
+    const to = await keyRecipientsFor(booking.band_name);
     const key = await loanedKeyFor(booking.id);
     let movedTo: string | null = null;
     if (key) {

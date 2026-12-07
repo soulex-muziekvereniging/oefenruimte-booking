@@ -132,6 +132,11 @@ sleutel terug, dan klik je in Sleutels op "Terug". Boekt de band intussen opnieu
 houden ze dezelfde sleutel; bij een uitgeleende sleutel staat de volgende boeking van de band,
 of een waarschuwing als er niets meer gepland is (dan kan hij terug). Staat er niemand bij Sleuteloverdracht, dan staat dit uit.
 
+**Testband**: bij Instellingen kies je één band uit de ledenlijst als testband, met een
+testadres. Meldingen over die band gaan alleen naar dat adres (niet naar het bestuur, de
+sleutelbeheerder of De Borgh) en de band komt niet in de Zalenplanner. Testboekingen
+bezetten wel echt een dagdeel; online betalen is echt geld (bij annuleren teruggestort).
+
 ## Wat bewust BUITEN het systeem blijft (voorlopig)
 
 Deze twee dingen zijn methodisch werk die per band maar 1x per situatie voorkomt en daarom nog

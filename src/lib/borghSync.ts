@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import { nowInAmsterdam, todayStr } from "./date";
 import { formatRhythm, occursOn, type SubscriptionPattern } from "./schedule";
 import { sendBorghFreedEmail } from "./email";
+import { getTestBand } from "./testBand";
 
 // Werklijst voor het handmatig overnemen van reserveringen in de zalenplanner van De Borgh
 // (VirtueelPlein, ruimte 0.37 - daar is geen koppeling mee). De Borgh wil alleen weten
@@ -129,12 +130,21 @@ function oldSeriesText(state: string): string {
   });
 }
 
+// De testband (beheer > Instellingen) telt voor De Borgh niet mee: die komt nooit in de
+// werklijst of in een mail aan De Borgh.
+async function isTest(): Promise<(band: string) => boolean> {
+  const test = await getTestBand();
+  const name = test?.band.trim().toLowerCase();
+  return (band: string) => !!name && band.trim().toLowerCase() === name;
+}
+
 async function loadSubscriptions(today: string): Promise<SubRow[]> {
   const { data } = await supabase
     .from("subscriptions")
     .select("id, band_name, weekday, dagdeel_id, frequency, start_date, active_until, status")
     .or(`status.eq.active,and(status.eq.cancelled,active_until.gte.${today})`);
-  return (data ?? []) as SubRow[];
+  const test = await isTest();
+  return ((data ?? []) as SubRow[]).filter((s) => !test(s.band_name));
 }
 
 async function plannerItemsFor(subs: SubRow[], today: string): Promise<PlannerItem[]> {
@@ -176,7 +186,9 @@ async function plannerItemsFor(subs: SubRow[], today: string): Promise<PlannerIt
     occupiedBy.set(slot, [...(occupiedBy.get(slot) ?? []), band]);
   const candidates = new Set<string>();
 
+  const test = await isTest();
   for (const b of bookings ?? []) {
+    if (test(b.band_name)) continue;
     const d = dagdeelIdByTime(b.slot_start_time);
     if (!d) continue;
     const slot = `${b.slot_date}|${d}`;

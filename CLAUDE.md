@@ -65,6 +65,10 @@ aangesproken.
   toegewezen: `status` uitgegeven + `keys.loan_booking_id`; "Terug" in tab Sleutels maakt hem
   weer vrij. Bij annuleren schuift de uitlening door naar een volgende boeking van de band.
   Lege lijst = uit. Mag een boeking nooit laten mislukken.
+- **Testband** (`src/lib/testBand.ts`, settings `test_band` {band, email}): meldingen over die
+  band (`orgRecipientsFor`, sleuteloverdracht) gaan alleen naar het testadres, met een
+  testregel; de band telt niet mee voor De Borgh (Zalenplanner en mails). Boekingen bezetten
+  wel echt een dagdeel en online betalen is echt geld.
 - Te laat afzeggen of niet komen bij een vaste plek wordt gewoon gerekend. Bouw geen andere
   verrekening zonder besluit van het bestuur.
 
