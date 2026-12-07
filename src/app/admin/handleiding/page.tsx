@@ -85,6 +85,14 @@ export default async function BeheerHandleidingPage() {
           Alles wat je als beheerder van de oefenruimte op deze site kunt doen, per tabblad. De
           screenshots gebruiken verzonnen bands en namen.
         </p>
+        <p className="mt-3 text-sm bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+          Hoe de site achter de schermen werkt (welke diensten, waar je inlogt, wat je doet bij
+          een storing): zie het{" "}
+          <a href="/admin/systeem" className="text-blue-700 font-medium hover:underline">
+            systeemoverzicht
+          </a>
+          .
+        </p>
       </div>
 
       <nav aria-label="Inhoud" className="bg-white rounded-2xl border border-gray-200 p-5">
