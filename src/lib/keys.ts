@@ -13,6 +13,10 @@ export type AccessKey = {
   note: string | null;
   // Uitgeleend voor deze losse boeking (migratie 024, src/lib/keyLoans.ts); leeg = gewone uitgifte.
   loan_booking_id?: string | null;
+  // Alleen in het overzicht, bij een uitgeleende sleutel: de eerstvolgende en de laatste
+  // losse boeking van de band, zodat het beheer ziet of de sleutel terug kan.
+  loan_next_date?: string | null;
+  loan_last_date?: string | null;
   created_at: string;
   updated_at: string;
 };

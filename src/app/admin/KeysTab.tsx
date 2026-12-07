@@ -27,6 +27,10 @@ const STATUS_LABEL: Record<KeyStatus, string> = {
   geblokkeerd: "Verloren / geblokkeerd",
 };
 
+function shortDate(d: string): string {
+  return new Date(d + "T00:00:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+}
+
 const inputClass = "w-full px-3 py-2 border border-gray-300 rounded-lg text-base sm:text-sm";
 
 // Beheer > Sleutels: welke sleutel en alarmtag heeft wie. Alleen administratie; de
@@ -305,6 +309,13 @@ export default function KeysTab({ onChanged }: { onChanged?: () => void }) {
                       {k.alarm_tag ? `alarmtag ${k.alarm_tag}` : "geen alarmtag"}
                       {k.note ? ` · ${k.note}` : ""}
                     </p>
+                    {k.loan_booking_id && k.status === "uitgegeven" && (
+                      <p className={`text-xs ${k.loan_next_date ? "text-gray-600" : "text-amber-700"}`}>
+                        {k.loan_next_date
+                          ? `Volgende boeking ${shortDate(k.loan_next_date)}: sleutel kan bij de band blijven`
+                          : `⚠ Geen boeking meer gepland${k.loan_last_date ? ` (laatste ${shortDate(k.loan_last_date)})` : ""}: sleutel terug?`}
+                      </p>
+                    )}
                     {shouldReturn(k) && (
                       <p className="text-xs text-amber-700">⚠ Deze band is geen actief lid meer: sleutel terug?</p>
                     )}

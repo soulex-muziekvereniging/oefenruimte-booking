@@ -129,7 +129,8 @@ band nog geen sleutel, dan zet het systeem een niet uitgegeven sleutel (laagste 
 hun naam als "Uitgeleend" en staat in de mail welke sleutel en alarmtag uitgegeven moeten
 worden; de band leest in de bevestiging dat de sleutelbeheerder contact opneemt. Is de
 sleutel terug, dan klik je in Sleutels op "Terug". Boekt de band intussen opnieuw, dan
-houden ze dezelfde sleutel. Staat er niemand bij Sleuteloverdracht, dan staat dit uit.
+houden ze dezelfde sleutel; bij een uitgeleende sleutel staat de volgende boeking van de band,
+of een waarschuwing als er niets meer gepland is (dan kan hij terug). Staat er niemand bij Sleuteloverdracht, dan staat dit uit.
 
 ## Wat bewust BUITEN het systeem blijft (voorlopig)
 
