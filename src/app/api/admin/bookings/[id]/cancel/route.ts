@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { noteBorghChanges } from "@/lib/borghSync";
+import { handleKeyForCancelledBooking } from "@/lib/keyLoans";
 import { verifyAdminPassword } from "@/lib/adminAuth";
 import { supabase } from "@/lib/supabase";
 import { mollie } from "@/lib/mollie";
@@ -68,6 +69,7 @@ export async function POST(
     sendBookingCancelledConfirmationEmail(booking, refunded, bandEmails)
   );
   await sendSafely("annuleringsmelding", () => sendCancellationNotification(booking, refunded));
+  await handleKeyForCancelledBooking(booking);
 
   await noteBorghChanges();
   return NextResponse.json({ success: true });

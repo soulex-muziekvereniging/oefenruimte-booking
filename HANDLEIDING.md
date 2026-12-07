@@ -77,8 +77,10 @@ Dit overzicht toont **alleen jullie eigen boekingen** — nooit die van andere b
 
 ## Sleutel
 
-De boekingssite regelt alleen de reservering en betaling, niet de sleutel. Voor de sleutel
-(en de eerste keer de ruimte gebruiken) neem je contact op met Teun.
+Boek je los en hebben jullie nog geen sleutel, dan krijgt Teun automatisch bericht en neemt
+hij contact met je op om de sleutel te regelen; dat staat ook in je bevestigingsmail. Breng
+de sleutel na afloop terug. Voor de eerste keer de ruimte gebruiken neem je ook contact op
+met Teun.
 
 ## Vragen of problemen?
 

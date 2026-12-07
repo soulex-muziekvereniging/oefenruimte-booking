@@ -15,12 +15,20 @@ export async function PATCH(
   const parsed = parseKeyInput(await request.json().catch(() => ({})), true);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
-  const { data, error } = await supabase
-    .from("keys")
-    .update({ ...parsed.value, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .select()
-    .single();
+  // Niet meer uitgegeven: dan is een uitlening voor een losse boeking ook voorbij.
+  const update: Record<string, unknown> = { ...parsed.value, updated_at: new Date().toISOString() };
+  const attempt = (withLoan: boolean) =>
+    supabase
+      .from("keys")
+      .update(withLoan ? { ...update, loan_booking_id: null } : update)
+      .eq("id", id)
+      .select()
+      .single();
+  const endsLoan = !!parsed.value.status && parsed.value.status !== "uitgegeven";
+  let { data, error } = await attempt(endsLoan);
+  if (endsLoan && (error?.code === "42703" || error?.message?.includes("loan_booking_id"))) {
+    ({ data, error } = await attempt(false)); // migratie 024 nog niet uitgevoerd
+  }
   if (error || !data) {
     return NextResponse.json(
       { error: error?.code === "23505" ? "Dat sleutelnummer bestaat al" : "Opslaan is niet gelukt" },

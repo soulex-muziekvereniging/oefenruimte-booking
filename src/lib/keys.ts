@@ -11,6 +11,8 @@ export type AccessKey = {
   holder: string | null; // bandnaam uit de ledenlijst of vrije tekst; leeg = niet uitgegeven
   status: KeyStatus;
   note: string | null;
+  // Uitgeleend voor deze losse boeking (migratie 024, src/lib/keyLoans.ts); leeg = gewone uitgifte.
+  loan_booking_id?: string | null;
   created_at: string;
   updated_at: string;
 };

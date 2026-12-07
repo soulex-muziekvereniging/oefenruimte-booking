@@ -7,6 +7,7 @@ import { todayStr } from "@/lib/date";
 import { getSlotsForRange } from "@/lib/slots";
 import { sendConfirmationEmail, sendSafely } from "@/lib/email";
 import { getActiveMemberEmails } from "@/lib/members";
+import { handleKeyForBooking } from "@/lib/keyLoans";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminPassword(request);
@@ -86,7 +87,10 @@ export async function POST(request: NextRequest) {
   }
 
   const bandEmails = await getActiveMemberEmails(booking.band_name, booking.contact_email);
-  await sendSafely("bevestiging boeking (handmatig)", () => sendConfirmationEmail(booking, bandEmails));
+  const noKey = await handleKeyForBooking(booking);
+  await sendSafely("bevestiging boeking (handmatig)", () =>
+    sendConfirmationEmail(booking, bandEmails, null, noKey)
+  );
 
   return NextResponse.json(booking);
 }

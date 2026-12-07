@@ -59,6 +59,12 @@ aangesproken.
   geregeld; beheer houdt alleen een overzicht bij (tab Sleutels, tabel `keys`, migratie 020,
   `holder` = bandnaam uit de ledenlijst of vrije tekst). Sleutel- en alarmtagnummers nooit in
   de repo zetten (ook niet in migraties of voorbeelddata).
+- **Sleuteloverdracht losse boekingen** (`src/lib/keyLoans.ts`, migratie 024): bij elke
+  bevestigde losse boeking (webhook of beheer) en annulering krijgt settings `key_recipients`
+  een mail. Band zonder sleutel (`holder` = bandnaam, of "Band (..)") krijgt een vrije sleutel
+  toegewezen: `status` uitgegeven + `keys.loan_booking_id`; "Terug" in tab Sleutels maakt hem
+  weer vrij. Bij annuleren schuift de uitlening door naar een volgende boeking van de band.
+  Lege lijst = uit. Mag een boeking nooit laten mislukken.
 - Te laat afzeggen of niet komen bij een vaste plek wordt gewoon gerekend. Bouw geen andere
   verrekening zonder besluit van het bestuur.
 

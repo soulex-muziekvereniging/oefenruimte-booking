@@ -123,6 +123,14 @@ Abonnementen), en waarschuwt het overzicht als een band geen actief lid meer is.
 zelf, de borg en het blokkeren van een tag blijven fysiek geregeld; dit is alleen het
 overzicht. Bands zien het nooit.
 
+**Sleuteloverdracht bij losse boekingen**: wie bij Instellingen onder "Sleuteloverdracht"
+staat (de sleutelbeheerder), krijgt een mail bij elke losse boeking en annulering. Heeft de
+band nog geen sleutel, dan zet het systeem een niet uitgegeven sleutel (laagste nummer) op
+hun naam als "Uitgeleend" en staat in de mail welke sleutel en alarmtag uitgegeven moeten
+worden; de band leest in de bevestiging dat de sleutelbeheerder contact opneemt. Is de
+sleutel terug, dan klik je in Sleutels op "Terug". Boekt de band intussen opnieuw, dan
+houden ze dezelfde sleutel. Staat er niemand bij Sleuteloverdracht, dan staat dit uit.
+
 ## Wat bewust BUITEN het systeem blijft (voorlopig)
 
 Deze twee dingen zijn methodisch werk die per band maar 1x per situatie voorkomt en daarom nog

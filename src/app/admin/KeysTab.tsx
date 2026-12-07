@@ -123,6 +123,24 @@ export default function KeysTab({ onChanged }: { onChanged?: () => void }) {
     onChanged?.();
   }
 
+  // Uitgeleende sleutel (losse boeking) is terug: weer vrij voor de volgende.
+  async function markReturned(k: AccessKey) {
+    if (!confirm(`Sleutel ${k.key_number} is terug van ${k.holder ?? "de band"}?`)) return;
+    setBusy(true);
+    const res = await fetch(`/api/admin/keys/${k.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "beschikbaar", holder: "", note: "" }),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setError("Opslaan is niet gelukt");
+      return;
+    }
+    await load();
+    onChanged?.();
+  }
+
   async function remove(k: AccessKey) {
     if (
       !confirm(
@@ -239,7 +257,9 @@ export default function KeysTab({ onChanged }: { onChanged?: () => void }) {
       <p className="text-sm text-gray-600 mb-4">
         Wie heeft welke sleutel. Gebruik bij &quot;Bij&quot; de bandnaam uit de ledenlijst: dan staat
         de sleutel ook bij die band, en zie je hier wanneer een band geen lid meer is en de
-        sleutel terug moet. Alleen zichtbaar voor beheer.
+        sleutel terug moet. &quot;Uitgeleend&quot; = automatisch toegewezen voor een losse boeking
+        (zie Instellingen, Sleuteloverdracht); is hij terug, klik dan op &quot;Terug&quot;. Alleen
+        zichtbaar voor beheer.
       </p>
 
       {error && (
@@ -278,7 +298,7 @@ export default function KeysTab({ onChanged }: { onChanged?: () => void }) {
                     <p className="text-sm text-gray-900 truncate">
                       {k.holder || <span className="text-gray-400">niemand</span>}
                       <span className={`ml-2 inline-block px-2 py-0.5 rounded-full text-xs ${STATUS_STYLE[k.status]}`}>
-                        {STATUS_LABEL[k.status]}
+                        {k.loan_booking_id && k.status === "uitgegeven" ? "Uitgeleend" : STATUS_LABEL[k.status]}
                       </span>
                     </p>
                     <p className="text-xs text-gray-500 truncate">
@@ -289,6 +309,15 @@ export default function KeysTab({ onChanged }: { onChanged?: () => void }) {
                       <p className="text-xs text-amber-700">⚠ Deze band is geen actief lid meer: sleutel terug?</p>
                     )}
                   </div>
+                  {k.loan_booking_id && k.status === "uitgegeven" && (
+                    <button
+                      onClick={() => markReturned(k)}
+                      disabled={busy}
+                      className="px-2.5 py-1 text-xs font-medium rounded border border-green-300 text-green-800 hover:bg-green-50 disabled:opacity-50 shrink-0"
+                    >
+                      Terug
+                    </button>
+                  )}
                   <button
                     onClick={() => startEdit(k)}
                     className="text-xs text-blue-600 hover:text-blue-700 font-medium shrink-0"

@@ -125,7 +125,9 @@ export function payBookingUrl(booking: Booking): string {
 export async function sendConfirmationEmail(
   booking: Booking,
   extraRecipients: string[] = [],
-  paidBy: string | null = null
+  paidBy: string | null = null,
+  // De band heeft nog geen sleutel: de sleutelbeheerder is ingelicht (src/lib/keyLoans.ts).
+  noKey = false
 ) {
   const payDue = booking.payment_status === "open" && !!booking.pay_token;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!;
@@ -180,6 +182,13 @@ ${
         <p>De ruimte staat voor jullie vast. Wil je het bedrag betalen via onderstaande knop?</p>
         <p><a href="${payBookingUrl(booking)}" style="display:inline-block;padding:10px 20px;background:#175670;color:#fff;border-radius:6px;text-decoration:none;">Betalen — ${formatPrice(booking.price_cents)}</a></p>
         ${ONE_PAYMENT_NOTE}`
+    : ""
+}
+${
+  noKey
+    ? `
+        <p><strong>Sleutel:</strong> jullie hebben nog geen sleutel van de oefenruimte. De
+        sleutelbeheerder neemt contact met je op om de sleutel te regelen.</p>`
     : ""
 }
         <p>Moet je annuleren? Dat kan tot uiterlijk ${config.cancellationCutoffHours} uur van tevoren via onderstaande link:</p>
@@ -991,6 +1000,91 @@ export async function sendSwapUndoneEmail(
         }. Deze verplaatsing telt niet meer mee voor het maximum.</p>
         <p>Vragen? Mail naar <a href="mailto:${config.organizationEmail}">${config.organizationEmail}</a>.</p>
         <p>Met vriendelijke groet,<br>${config.organizationName}</p>
+      </div>
+    `,
+  });
+}
+
+// Mail aan de sleutelbeheerder(s) bij een bevestigde losse boeking (src/lib/keyLoans.ts).
+export async function sendKeyLoanEmail(
+  to: string[],
+  booking: Booking,
+  key:
+    | { kind: "eigen"; numbers: string[] }
+    | { kind: "toegewezen"; number: string; alarmTag: string | null }
+    | { kind: "geen-vrij" }
+) {
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL!;
+  const when = `${formatDate(booking.slot_date)}, ${formatTime(booking.slot_start_time)} - ${formatTime(booking.slot_end_time)}`;
+  const subject =
+    key.kind === "toegewezen"
+      ? `Sleutel ${key.number} uitgeven: ${booking.band_name} - ${formatDate(booking.slot_date)}`
+      : key.kind === "geen-vrij"
+        ? `Geen sleutel vrij: ${booking.band_name} - ${formatDate(booking.slot_date)}`
+        : `Losse boeking: ${booking.band_name} - ${formatDate(booking.slot_date)} (heeft een sleutel)`;
+  const keyText =
+    key.kind === "toegewezen"
+      ? `<p><strong>${escapeHtml(booking.band_name)} heeft nog geen sleutel.</strong> Het systeem heeft
+         <strong>sleutel ${escapeHtml(key.number)}</strong>${key.alarmTag ? ` (alarmtag ${escapeHtml(key.alarmTag)})` : ""}
+         voor deze boeking op hun naam gezet. Wil je die aan hen uitgeven?</p>
+         <p>Is de sleutel terug, zet hem dan in het beheer (tab Sleutels) op "Terug". Boekt de band
+         intussen nog een keer, dan houden ze dezelfde sleutel.</p>`
+      : key.kind === "geen-vrij"
+        ? `<p><strong>${escapeHtml(booking.band_name)} heeft nog geen sleutel, en er is geen sleutel vrij</strong>
+           in het overzicht. Wil je de sleuteloverdracht zelf regelen? Zet de sleutel daarna in het beheer
+           (tab Sleutels) op hun naam.</p>`
+        : `<p>${escapeHtml(booking.band_name)} heeft al een sleutel (${key.numbers.map(escapeHtml).join(", ")}).
+           Er hoeft niets te gebeuren.</p>`;
+  const cell = "padding: 8px; border: 1px solid #ddd;";
+  await send({
+    from: `${config.organizationName} <${config.senderEmail}>`,
+    to,
+    subject,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Losse boeking oefenruimte</h2>
+        ${keyText}
+        <table style="border-collapse: collapse; width: 100%; margin: 16px 0;">
+          <tr><td style="${cell} font-weight: bold;">Band</td><td style="${cell}">${escapeHtml(booking.band_name)}</td></tr>
+          <tr><td style="${cell} font-weight: bold;">Wanneer</td><td style="${cell}">${when}</td></tr>
+          <tr><td style="${cell} font-weight: bold;">Contact</td><td style="${cell}">${escapeHtml(booking.contact_name)} (${escapeHtml(booking.contact_email)})</td></tr>
+          <tr><td style="${cell} font-weight: bold;">Telefoon</td><td style="${cell}">${escapeHtml(booking.contact_phone || "-")}</td></tr>
+        </table>
+        <p><a href="${appUrl}/admin">Naar het beheer</a></p>
+        <p style="color: #888; font-size: 12px;">Je krijgt deze mail omdat je in het beheer bij
+        Instellingen staat als ontvanger voor sleuteloverdracht.</p>
+      </div>
+    `,
+  });
+}
+
+// Mail aan de sleutelbeheerder(s) als een losse boeking geannuleerd wordt.
+export async function sendKeyLoanCancelledEmail(
+  to: string[],
+  booking: Booking,
+  // movedTo: de band heeft nog een boeking, de sleutel blijft dan bij hen voor die datum.
+  loanedKey: { number: string; movedTo: string | null } | null
+) {
+  await send({
+    from: `${config.organizationName} <${config.senderEmail}>`,
+    to,
+    subject: `Geannuleerd: ${booking.band_name} - ${formatDate(booking.slot_date)}${loanedKey ? ` (sleutel ${loanedKey.number})` : ""}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Losse boeking geannuleerd</h2>
+        <p>De boeking van <strong>${escapeHtml(booking.band_name)}</strong> op
+        ${formatDate(booking.slot_date)} (${formatTime(booking.slot_start_time)} - ${formatTime(booking.slot_end_time)})
+        is geannuleerd.</p>
+        ${
+          !loanedKey
+            ? ""
+            : loanedKey.movedTo
+              ? `<p>Voor deze boeking was <strong>sleutel ${escapeHtml(loanedKey.number)}</strong> uitgeleend.
+                 De band heeft nog een boeking op ${formatDate(loanedKey.movedTo)}; de sleutel staat nu voor
+                 die boeking op hun naam.</p>`
+              : `<p>Voor deze boeking was <strong>sleutel ${escapeHtml(loanedKey.number)}</strong> uitgeleend.
+                 Nog niet uitgegeven, of heb je hem terug? Zet hem dan in het beheer (tab Sleutels) op "Terug".</p>`
+        }
       </div>
     `,
   });

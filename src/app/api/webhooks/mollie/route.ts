@@ -9,6 +9,7 @@ import {
 } from "@/lib/email";
 import { getActiveMemberEmails } from "@/lib/members";
 import { getSlotsForRange } from "@/lib/slots";
+import { handleKeyForBooking } from "@/lib/keyLoans";
 
 export async function POST(request: NextRequest) {
   const body = await request.formData();
@@ -67,7 +68,10 @@ export async function POST(request: NextRequest) {
 
 async function notifyConfirmed(booking: Booking, paidBy: string | null) {
   const bandEmails = await getActiveMemberEmails(booking.band_name, booking.contact_email);
-  await sendSafely("bevestiging boeking", () => sendConfirmationEmail(booking, bandEmails, paidBy));
+  const noKey = await handleKeyForBooking(booking);
+  await sendSafely("bevestiging boeking", () =>
+    sendConfirmationEmail(booking, bandEmails, paidBy, noKey)
+  );
   await sendSafely("boekingsmelding bestuur", () => sendBookingNotificationToOrg(booking));
 }
 

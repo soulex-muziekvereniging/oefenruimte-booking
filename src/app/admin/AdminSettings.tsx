@@ -20,15 +20,18 @@ export default function AdminSettings() {
   const [newRecipient, setNewRecipient] = useState("");
   const [joinRecipients, setJoinRecipients] = useState<string[]>([]);
   const [newJoinRecipient, setNewJoinRecipient] = useState("");
+  const [keyRecipients, setKeyRecipients] = useState<string[]>([]);
+  const [newKeyRecipient, setNewKeyRecipient] = useState("");
   const [newAdmin, setNewAdmin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function load() {
-    const [r, a, j] = await Promise.all([
+    const [r, a, j, k] = await Promise.all([
       fetch("/api/admin/notification-recipients"),
       fetch("/api/admin/admin-users"),
       fetch("/api/admin/join-request-recipients"),
+      fetch("/api/admin/key-recipients"),
     ]);
     if (r.status === 401 || a.status === 401) {
       window.location.href = "/admin/login";
@@ -40,6 +43,7 @@ export default function AdminSettings() {
     if (r.ok) setRecipients(rData);
     if (a.ok) setAdmins(aData);
     if (j.ok) setJoinRecipients((await j.json().catch(() => ({}))).emails ?? []);
+    if (k.ok) setKeyRecipients((await k.json().catch(() => ({}))).emails ?? []);
   }
 
   useEffect(() => {
@@ -200,6 +204,69 @@ export default function AdminSettings() {
             placeholder="naam@voorbeeld.nl"
             value={newJoinRecipient}
             onChange={(e) => setNewJoinRecipient(e.target.value)}
+            className={inputClass}
+          />
+          <button type="submit" disabled={busy} className={addButton}>
+            Toevoegen
+          </button>
+        </form>
+      </section>
+
+      <section className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5">
+        <h2 className="text-lg font-bold mb-1">Sleuteloverdracht</h2>
+        <p className="text-sm text-gray-600 mb-4">
+          Deze adressen (de sleutelbeheerder) krijgen een mail bij elke losse boeking en bij een
+          annulering. Heeft de band nog geen sleutel, dan zet het systeem een niet uitgegeven
+          sleutel op hun naam en staat in de mail welke uitgegeven moet worden. Is hij terug,
+          dan zet je hem in de tab Sleutels op &ldquo;Terug&rdquo;. Staat hier niemand, dan
+          staat dit uit.
+        </p>
+        {keyRecipients.length === 0 ? (
+          <p className="text-sm text-gray-500 italic mb-4">Staat uit: nog geen adres.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 mb-4">
+            {keyRecipients.map((email) => (
+              <li key={email} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="truncate">{email}</span>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    const rest =
+                      keyRecipients.length <= 1
+                        ? " Er worden dan ook geen sleutels meer toegewezen."
+                        : "";
+                    if (confirm(`${email} krijgt dan geen mails over sleutels meer.${rest} Doorgaan?`)) {
+                      call("/api/admin/key-recipients", "POST", { email, action: "remove" });
+                    }
+                  }}
+                  className={removeButton}
+                >
+                  Verwijderen
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form
+          className="flex gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (
+              await call("/api/admin/key-recipients", "POST", {
+                email: newKeyRecipient,
+                action: "add",
+              })
+            ) {
+              setNewKeyRecipient("");
+            }
+          }}
+        >
+          <input
+            type="email"
+            required
+            placeholder="naam@voorbeeld.nl"
+            value={newKeyRecipient}
+            onChange={(e) => setNewKeyRecipient(e.target.value)}
             className={inputClass}
           />
           <button type="submit" disabled={busy} className={addButton}>
