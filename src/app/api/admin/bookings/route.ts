@@ -8,10 +8,14 @@ import { getSlotsForRange } from "@/lib/slots";
 import { sendConfirmationEmail, sendSafely } from "@/lib/email";
 import { getActiveMemberEmails } from "@/lib/members";
 import { handleKeyForBooking } from "@/lib/keyLoans";
+import { expireStalePendingBookings } from "@/lib/expire";
 
 export async function GET(request: NextRequest) {
   const authError = await verifyAdminPassword(request);
   if (authError) return authError;
+
+  // Niet betaalde pogingen van langer geleden niet meer als "in afwachting" tonen.
+  await expireStalePendingBookings();
 
   const { data, error } = await supabase
     .from("bookings")
