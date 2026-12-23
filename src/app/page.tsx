@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useTariffs } from "./useTariffs";
 import { useMaxWeeksAhead } from "./useMaxWeeksAhead";
+import { useOnPageRestore } from "./useOnPageRestore";
 import { config } from "@/config";
 import { toLocalDateStr, hoursUntilSlot } from "@/lib/date";
 import SubscriptionSection from "./SubscriptionSection";
@@ -88,6 +89,12 @@ export default function Home() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notAMember, setNotAMember] = useState(false);
+  const [slotsVersion, setSlotsVersion] = useState(0);
+  // Terug van Mollie zonder te betalen: knop weer vrij en het rooster opnieuw ophalen.
+  useOnPageRestore(() => {
+    setSubmitting(false);
+    setSlotsVersion((v) => v + 1);
+  });
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const weekEndStr = (() => {
@@ -130,7 +137,7 @@ export default function Home() {
     }
     load();
     return () => { cancelled = true; };
-  }, [weekStartStr, weekEndStr]);
+  }, [weekStartStr, weekEndStr, slotsVersion]);
 
   function handlePrevWeek() {
     if (!canGoPrev) return;

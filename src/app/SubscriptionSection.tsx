@@ -6,6 +6,7 @@ import { toLocalDateStr } from "@/lib/date";
 import MembershipRequestPrompt from "./MembershipRequestPrompt";
 import { useTariffs } from "./useTariffs";
 import { useMaxWeeksAhead } from "./useMaxWeeksAhead";
+import { useOnPageRestore } from "./useOnPageRestore";
 
 type Frequency = keyof typeof config.subscriptionPricing;
 
@@ -60,6 +61,7 @@ export default function SubscriptionSection({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notAMember, setNotAMember] = useState(false);
+  useOnPageRestore(() => setSubmitting(false));
 
   useEffect(() => {
     fetch("/api/storage")

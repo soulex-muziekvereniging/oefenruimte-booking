@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, Suspense } from "react";
+import { useOnPageRestore } from "@/app/useOnPageRestore";
 
 type PeriodInfo = {
   status: "unpaid" | "paid" | "waived" | "processing";
@@ -46,6 +47,11 @@ function BetalenContent() {
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
+  // Terug van Mollie zonder te betalen: weer de gewone pagina met de betaalknop tonen.
+  useOnPageRestore(() => {
+    setPaying(false);
+    setRedirecting(false);
+  });
 
   useEffect(() => {
     if (!token) {

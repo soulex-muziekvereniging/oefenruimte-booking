@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, Suspense } from "react";
+import { useOnPageRestore } from "@/app/useOnPageRestore";
 
 // Betaalpagina voor een losse boeking die het beheer heeft ingepland met betaalverzoek.
 // Werkt zoals /vaste-reservering/betalen: de link uit de mail (&direct=1) stuurt meteen door
@@ -41,6 +42,11 @@ function BetalenContent() {
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
+  // Terug van Mollie zonder te betalen: weer de gewone pagina met de betaalknop tonen.
+  useOnPageRestore(() => {
+    setPaying(false);
+    setRedirecting(false);
+  });
 
   useEffect(() => {
     if (!token) {
