@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase, Booking } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { mollie, payerName } from "@/lib/mollie";
 import {
   sendConfirmationEmail,
-  sendBookingNotificationToOrg,
   sendAdminAlertToOrg,
   sendSafely,
 } from "@/lib/email";
 import { getActiveMemberEmails } from "@/lib/members";
 import { getSlotsForRange } from "@/lib/slots";
-import { handleKeyForBooking } from "@/lib/keyLoans";
+import { notifyBookingConfirmed } from "@/lib/bookingConfirmed";
 
 export async function POST(request: NextRequest) {
   const body = await request.formData();
@@ -47,7 +46,7 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (booking) {
-      await notifyConfirmed(booking, paidBy);
+      await notifyBookingConfirmed(booking, paidBy);
     } else {
       await handleLatePayment(bookingId, paymentId, paidBy);
     }
@@ -64,15 +63,6 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ received: true });
-}
-
-async function notifyConfirmed(booking: Booking, paidBy: string | null) {
-  const bandEmails = await getActiveMemberEmails(booking.band_name, booking.contact_email);
-  const noKey = await handleKeyForBooking(booking);
-  await sendSafely("bevestiging boeking", () =>
-    sendConfirmationEmail(booking, bandEmails, paidBy, noKey)
-  );
-  await sendSafely("boekingsmelding bestuur", () => sendBookingNotificationToOrg(booking));
 }
 
 // De betaling kwam binnen nadat de boeking al op "expired" was gezet (onbetaald na
@@ -101,7 +91,7 @@ async function handleLatePayment(bookingId: string, paymentId: string, paidBy: s
       .select()
       .maybeSingle();
     if (revived) {
-      await notifyConfirmed(revived, paidBy);
+      await notifyBookingConfirmed(revived, paidBy);
       return;
     }
   }

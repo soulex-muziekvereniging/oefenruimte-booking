@@ -134,8 +134,9 @@ of een waarschuwing als er niets meer gepland is (dan kan hij terug). Staat er n
 
 **Testband**: bij Instellingen kies je één band uit de ledenlijst als testband, met een
 testadres. Meldingen over die band gaan alleen naar dat adres (niet naar het bestuur, de
-sleutelbeheerder of De Borgh) en de band komt niet in de Zalenplanner. Testboekingen
-bezetten wel echt een dagdeel; online betalen is echt geld (bij annuleren teruggestort).
+sleutelbeheerder of De Borgh) en de band komt niet in de Zalenplanner. Een losse
+boeking op de site is voor de testband gratis, als ook het testadres is ingevuld. Testboekingen
+bezetten wel echt een dagdeel, dus annuleer ze na afloop.
 
 ## Wat bewust BUITEN het systeem blijft (voorlopig)
 

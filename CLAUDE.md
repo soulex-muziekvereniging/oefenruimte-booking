@@ -67,8 +67,9 @@ aangesproken.
   Lege lijst = uit. Mag een boeking nooit laten mislukken.
 - **Testband** (`src/lib/testBand.ts`, settings `test_band` {band, email}): meldingen over die
   band (`orgRecipientsFor`, sleuteloverdracht) gaan alleen naar het testadres, met een
-  testregel; de band telt niet mee voor De Borgh (Zalenplanner en mails). Boekingen bezetten
-  wel echt een dagdeel en online betalen is echt geld.
+  testregel; de band telt niet mee voor De Borgh (Zalenplanner en mails). Een losse boeking
+  op de site is voor de testband gratis (`isFreeTestBooking`: bandnaam én testadres moeten
+  kloppen), zonder Mollie. Boekingen bezetten wel echt een dagdeel.
 - Te laat afzeggen of niet komen bij een vaste plek wordt gewoon gerekend. Bouw geen andere
   verrekening zonder besluit van het bestuur.
 

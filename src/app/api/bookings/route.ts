@@ -7,6 +7,8 @@ import { expireStalePendingBookings } from "@/lib/expire";
 import { getSlotsForRange } from "@/lib/slots";
 import { slotStartInstant, nowInAmsterdam, toLocalDateStr } from "@/lib/date";
 import { getMaxWeeksAhead } from "@/lib/bookingHorizon";
+import { isFreeTestBooking } from "@/lib/testBand";
+import { notifyBookingConfirmed } from "@/lib/bookingConfirmed";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
@@ -65,6 +67,7 @@ export async function POST(request: NextRequest) {
   }
 
   const tariffs = await getTariffs();
+  const freeTest = await isFreeTestBooking(bandName, contactEmail);
   const endHour = startHour + config.slotDurationMinutes / 60;
   const endTime = `${endHour.toString().padStart(2, "0")}:00`;
 
@@ -78,8 +81,8 @@ export async function POST(request: NextRequest) {
       slot_date: slotDate,
       slot_start_time: slotStartTime,
       slot_end_time: endTime,
-      price_cents: tariffs.singleCents,
-      status: "pending",
+      price_cents: freeTest ? 0 : tariffs.singleCents,
+      status: freeTest ? "confirmed" : "pending",
     })
     .select()
     .single();
@@ -98,6 +101,13 @@ export async function POST(request: NextRequest) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!;
+
+  // Testband: geen betaling, meteen door naar de pagina die anders na Mollie komt.
+  if (freeTest) {
+    await notifyBookingConfirmed(booking, null);
+    return NextResponse.json({ checkoutUrl: `${appUrl}/booking/success?id=${booking.id}` });
+  }
+
   const priceStr = (tariffs.singleCents / 100).toFixed(2);
 
   try {

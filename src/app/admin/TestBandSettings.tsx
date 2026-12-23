@@ -66,8 +66,9 @@ export default function TestBandSettings() {
         sleuteloverdracht) gaan alleen naar het testadres; het bestuur, de sleutelbeheerder en
         De Borgh krijgen er niets over, en de band komt niet in de Zalenplanner. Zet bij de band
         in de ledenlijst ook het testadres, dan komen de mails aan de band daar ook binnen.
-        Let op: testboekingen bezetten wel echt een dagdeel, en online betalen is echt geld
-        (bij annuleren wordt het teruggestort).
+        Boekt de testband op de site een los dagdeel met precies dit testadres, dan is dat gratis:
+        de betaling wordt overgeslagen. Let op: testboekingen bezetten wel echt een dagdeel, dus
+        annuleer ze na afloop.
       </p>
       <p className="text-sm mb-3">
         {current ? (

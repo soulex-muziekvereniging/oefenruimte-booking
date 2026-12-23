@@ -32,6 +32,14 @@ export async function testEmailFor(bandName: string): Promise<string | null> {
   return test && same(test.band, bandName) ? test.email : null;
 }
 
+// Boekt de testband op de site een los dagdeel, dan is dat gratis: de betaling wordt
+// overgeslagen en de boeking staat meteen vast. Naam én e-mailadres moeten kloppen: het
+// boekingsformulier vraagt geen login, dus alleen de naam intypen mag nooit gratis zijn.
+export async function isFreeTestBooking(bandName: string, contactEmail: string): Promise<boolean> {
+  const testEmail = await testEmailFor(bandName);
+  return !!testEmail && same(testEmail, contactEmail);
+}
+
 // Wie de melding over deze band krijgt: het testadres bij de testband, anders het bestuur.
 export async function orgRecipientsFor(bandName: string): Promise<string[]> {
   const testEmail = await testEmailFor(bandName);
