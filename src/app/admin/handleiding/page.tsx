@@ -115,8 +115,8 @@ export default async function BeheerHandleidingPage() {
             een tijd ingelogd; met <em>Uitloggen</em> (rechtsboven) log je uit.
           </li>
           <li>
-            Nieuwe beheerder? Voeg die toe onder <em>Instellingen → Beheerders</em>. Die kiest zelf
-            een wachtwoord via <em>Wachtwoord vergeten of nog niet ingesteld?</em> op de inlogpagina.
+            Nieuwe beheerder? Voeg die toe onder <em>Instellingen → Beheerders</em>. Die krijgt
+            meteen een mail met een link om zelf een wachtwoord te kiezen (7 dagen geldig).
           </li>
           <li>Deze handleiding vind je altijd via de link rechtsboven in het beheer.</li>
         </ul>

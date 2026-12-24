@@ -26,6 +26,7 @@ export default function AdminSettings() {
   const [newAdmin, setNewAdmin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [inviteMessage, setInviteMessage] = useState("");
 
   async function load() {
     const [r, a, j, k] = await Promise.all([
@@ -59,15 +60,15 @@ export default function AdminSettings() {
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
+    const data = (await res.json().catch(() => null)) ?? {};
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
       setError(data.error || "Er ging iets mis");
       setBusy(false);
       return false;
     }
     await load();
     setBusy(false);
-    return true;
+    return data;
   }
 
   const inputClass =
@@ -281,9 +282,9 @@ export default function AdminSettings() {
       <section className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5">
         <h2 className="text-lg font-bold mb-1">Beheerders</h2>
         <p className="text-sm text-gray-600 mb-4">
-          Wie kan inloggen op dit beheerpaneel. Een nieuwe beheerder stelt zelf een wachtwoord
-          in via &quot;Wachtwoord vergeten&quot; op de inlogpagina; de link komt in de eigen
-          mailbox.
+          Wie kan inloggen op dit beheerpaneel; elke beheerder kan overal bij. Een nieuwe
+          beheerder krijgt meteen een uitnodiging per mail, met een link om zelf een wachtwoord
+          te kiezen (7 dagen geldig).
         </p>
         <ul className="divide-y divide-gray-100 mb-4">
           {admins.map((a) => (
@@ -299,6 +300,20 @@ export default function AdminSettings() {
                   </span>
                 )}
               </span>
+              {!a.hasPassword && (
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    setInviteMessage("");
+                    if (await call(`/api/admin/admin-users/${a.id}/invite`, "POST")) {
+                      setInviteMessage(`Uitnodiging verstuurd naar ${a.email}.`);
+                    }
+                  }}
+                  className="ml-auto text-xs text-blue-600 hover:text-blue-700 disabled:opacity-50 shrink-0"
+                >
+                  Uitnodiging sturen
+                </button>
+              )}
               {!a.isMe && (
                 <button
                   disabled={busy}
@@ -319,8 +334,15 @@ export default function AdminSettings() {
           className="flex gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await call("/api/admin/admin-users", "POST", { email: newAdmin })) {
+            setInviteMessage("");
+            const added = await call("/api/admin/admin-users", "POST", { email: newAdmin });
+            if (added) {
               setNewAdmin("");
+              setInviteMessage(
+                added.inviteSent
+                  ? `Uitnodiging verstuurd naar ${added.email}.`
+                  : `${added.email} is toegevoegd, maar de uitnodiging versturen lukte niet. Probeer het met "Uitnodiging sturen".`
+              );
             }
           }}
         >
@@ -333,9 +355,10 @@ export default function AdminSettings() {
             className={inputClass}
           />
           <button type="submit" disabled={busy} className={addButton}>
-            Toevoegen
+            Uitnodigen
           </button>
         </form>
+        {inviteMessage && <p className="text-sm text-gray-700 mt-2">{inviteMessage}</p>}
       </section>
     </div>
   );

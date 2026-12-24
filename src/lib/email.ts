@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { getJoinRequestRecipients, getOrgRecipients } from "./notifications";
 import { orgRecipientsFor, testBandNote } from "./testBand";
+import { INVITE_TTL_DAYS } from "./adminSession";
 import { formatRhythm } from "./schedule";
 import { getPaymentTerms } from "./paymentTerms";
 import { sessionPriceCents } from "./billing";
@@ -511,6 +512,29 @@ export async function sendAdminPasswordResetEmail(email: string, link: string) {
         beheerpaneel van ${config.roomName}. Deze link is 30 minuten geldig.</p>
         <p><a href="${link}">Wachtwoord instellen</a></p>
         <p>Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren.</p>
+        <p>Met vriendelijke groet,<br>${config.organizationName}</p>
+      </div>
+    `,
+  });
+}
+
+// Uitnodiging voor een nieuwe beheerder (src/lib/adminInvite.ts).
+export async function sendAdminInviteEmail(email: string, link: string) {
+  const loginUrl = `${process.env.NEXT_PUBLIC_APP_URL!}/admin/login`;
+  await send({
+    from: `${config.organizationName} <${config.senderEmail}>`,
+    to: email,
+    subject: `Uitnodiging: beheer van ${config.roomName}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Je bent beheerder van ${config.roomName}</h2>
+        <p>Hallo,</p>
+        <p>${config.organizationName} heeft je toegevoegd als beheerder van de boekingssite van de
+        oefenruimte. Kies eerst zelf een wachtwoord:</p>
+        <p><a href="${link}" style="display:inline-block;padding:10px 20px;background:#175670;color:#fff;border-radius:6px;text-decoration:none;">Wachtwoord kiezen</a></p>
+        <p>Deze link is ${INVITE_TTL_DAYS} dagen geldig. Daarna log je in met dit e-mailadres op
+        <a href="${loginUrl}">${loginUrl}</a>. Link verlopen? Kies daar "Wachtwoord vergeten".</p>
+        <p>Verwacht je deze mail niet? Dan kun je hem negeren.</p>
         <p>Met vriendelijke groet,<br>${config.organizationName}</p>
       </div>
     `,

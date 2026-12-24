@@ -143,9 +143,9 @@ Functies:
 - **Annuleren** van een boeking — het betaalde bedrag wordt automatisch teruggestort via Mollie en de organisatie ontvangt een e-mail
 - **Vernieuwen** om de laatste boekingen op te halen
 
-Een nieuw beheerdersaccount toevoegen: voeg een rij toe aan `admin_users` in Supabase (alleen
-`email` invullen, `password_hash` leeg laten) — die persoon kan dan via "Wachtwoord vergeten"
-zelf een wachtwoord instellen.
+Een nieuw beheerdersaccount toevoegen: Instellingen → Beheerders → Uitnodigen. Die persoon krijgt
+meteen een mail met een link om zelf een wachtwoord te kiezen (7 dagen geldig, werkt alleen zolang
+er nog geen wachtwoord is).
 
 ## Kalenderoverzicht
 

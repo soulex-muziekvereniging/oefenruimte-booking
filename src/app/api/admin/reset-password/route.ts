@@ -20,23 +20,37 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const email = verifyResetToken(token);
-  if (!email) {
+  const reset = verifyResetToken(token);
+  if (!reset) {
     return NextResponse.json(
       { error: "Deze link is verlopen of ongeldig. Vraag een nieuwe link aan." },
       { status: 401 }
     );
   }
 
-  const { error } = await supabase
+  let update = supabase
     .from("admin_users")
     .update({ password_hash: hashPassword(newPassword), updated_at: new Date().toISOString() })
-    .ilike("email", email);
+    .ilike("email", reset.email);
+  // Een uitnodiging blijft dagen geldig, maar mag nooit een bestaand wachtwoord vervangen.
+  if (reset.invite) update = update.is("password_hash", null);
+  const { data: updated, error } = await update.select("id");
 
   if (error) {
     return NextResponse.json(
       { error: "Kon wachtwoord niet opslaan, probeer het opnieuw" },
       { status: 500 }
+    );
+  }
+
+  if (!updated?.length) {
+    return NextResponse.json(
+      {
+        error: reset.invite
+          ? 'Deze uitnodiging is al gebruikt of ingetrokken. Heb je al een wachtwoord? Log dan in, of kies "Wachtwoord vergeten".'
+          : "Dit beheerdersaccount bestaat niet meer.",
+      },
+      { status: 409 }
     );
   }
 

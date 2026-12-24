@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminId, verifyAdminPassword } from "@/lib/adminAuth";
+import { inviteAdmin } from "@/lib/adminInvite";
 import { supabase } from "@/lib/supabase";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,8 +31,8 @@ export async function GET(request: NextRequest) {
   );
 }
 
-// Nieuwe beheerder: zonder wachtwoord. Die stelt het zelf in via "Wachtwoord vergeten"
-// op /admin/login; de link komt in de eigen mailbox.
+// Nieuwe beheerder: zonder wachtwoord. Die krijgt meteen een uitnodiging per mail met een link
+// om er zelf een te kiezen.
 export async function POST(request: NextRequest) {
   const authError = await verifyAdminPassword(request);
   if (authError) return authError;
@@ -54,5 +55,6 @@ export async function POST(request: NextRequest) {
       { status: error.code === "23505" ? 409 : 500 }
     );
   }
-  return NextResponse.json({ ...data, hasPassword: false, isMe: false });
+  const inviteSent = await inviteAdmin(data.email);
+  return NextResponse.json({ ...data, hasPassword: false, isMe: false, inviteSent });
 }
