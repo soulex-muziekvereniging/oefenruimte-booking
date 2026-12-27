@@ -10,6 +10,15 @@ export function toLocalDateStr(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+// Weeknummer zoals op Nederlandse kalenders (ISO 8601): weken beginnen op maandag en week 1 is
+// de week met de eerste donderdag van het jaar. Sommige jaren hebben een week 53 (2026, 2032).
+export function isoWeek(date: Date): number {
+  const thursday = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+  return Math.ceil(((thursday.getTime() - yearStart) / 86_400_000 + 1) / 7);
+}
+
 // "Nu" als Nederlandse wandkloktijd, in de lokale velden van een Date. Nodig op de
 // server: Vercel draait in UTC, dus new Date().getDate() geeft tussen 00:00 en 02:00
 // Nederlandse tijd nog de vorige dag. In de browser (NL) verandert dit niets.

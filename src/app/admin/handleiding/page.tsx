@@ -129,7 +129,10 @@ export default async function BeheerHandleidingPage() {
       >
         <p>
           De eerste tab is de weekplanning van de oefenruimte. Met <em>Vorige week</em> en{" "}
-          <em>Volgende week</em> blader je.
+          <em>Volgende week</em> blader je. Onder de datums staat het weeknummer, even of oneven.
+          Een band die <em>om de week</em> komt, telt steeds 14 dagen door. Na een jaar met een
+          week 53 (weer in 2032) wisselen even en oneven daardoor om: kijk dan in december of de
+          bands in januari goed staan.
         </p>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>

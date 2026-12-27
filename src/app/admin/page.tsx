@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { config } from "@/config";
-import { toLocalDateStr } from "@/lib/date";
+import { isoWeek, toLocalDateStr } from "@/lib/date";
 import AdminSettings from "./AdminSettings";
 import ZalenplannerTab from "./ZalenplannerTab";
 import PaymentsTab from "./PaymentsTab";
@@ -1982,6 +1982,7 @@ Toch annuleren zonder automatisch terugstorten? (Stort dan zelf terug via het Mo
       {(() => {
         const weekEnd = new Date(calWeekStart);
         weekEnd.setDate(weekEnd.getDate() + 6);
+        const weekNumber = isoWeek(calWeekStart);
         const days: Date[] = Array.from({ length: 7 }, (_, i) => {
           const d = new Date(calWeekStart);
           d.setDate(d.getDate() + i);
@@ -2005,6 +2006,9 @@ Toch annuleren zonder automatisch terugstorten? (Stort dan zelf terug via het Mo
                 {calWeekStart.toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}
                 {" – "}
                 {weekEnd.toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}
+                <span className="block text-xs font-normal text-gray-500">
+                  Week {weekNumber} ({weekNumber % 2 === 0 ? "even" : "oneven"})
+                </span>
               </h3>
               <button
                 onClick={() => {

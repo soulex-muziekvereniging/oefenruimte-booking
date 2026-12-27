@@ -15,7 +15,8 @@ oefenruimte boeken, zonder in te hoeven loggen. Twee soorten boekingen:
    (iDEAL e.d.). Bevestiging per e-mail met een unieke link om te annuleren.
 2. **Vaste reservering** — een band claimt hetzelfde dagdeel **elke week** of **om de
    week**, vanaf een zelfgekozen startdatum; €30 per keer (€120 per 4 weken bij elke week).
-   "Om de week" telt vanaf de eigen startdatum van de band (geen weeknummers), zodat twee
+   "Om de week" telt vanaf de eigen startdatum van de band (geen weeknummers; na een jaar met
+   53 weken wisselen even en oneven dus om, zie "Week 53" onderaan), zodat twee
    bands een dagdeel om en om kunnen delen.
 
    **Vooraf betalen met verrekening** (besluit bestuur, 21 oktober 2026): bij het aanvragen
@@ -178,3 +179,21 @@ opgebouwd hoeft te worden — het datamodel houdt daar rekening mee.
 
 Zie ook de sectie "Wat er nog moet gebeuren om LIVE te gaan" in [README.md](README.md) voor de
 technische livegang-checklist (DNS, live Mollie-key, domeinkoppeling).
+
+## Week 53: bands die om de week spelen
+
+2026 had 53 weken; dat gebeurt weer in 2032 en 2037. Na week 53 (oneven) volgt week 1 (ook
+oneven). De site telt 14 dagen door, dus een band met de even weken komt in januari op de
+oneven weken en andersom. Eind 2026 zijn de bands teruggezet op de weken die ze gewend waren.
+
+Zo zet je dat om (tabel `subscriptions` in Supabase, vóór januari, na overleg met de bands):
+
+1. Zet `start_date` op de eerste repetitie in het nieuwe ritme. Delen twee bands een dagdeel,
+   doe ze dan allebei tegelijk, anders staan ze dubbel.
+2. Speelt de band vóór die datum nog in het oude ritme (bijvoorbeeld in week 53)? Zet die keer
+   erin als losse boeking zonder betaling.
+3. Controleer in de weekplanning of er in de nieuwe weken al iets anders staat.
+4. Er gaan geen mails uit: licht de bands zelf in, en De Borgh als er dagen verschuiven.
+
+Een band kan door de wissel één keer extra spelen op een rekening voor twee keer. In 2026 is
+daar niets voor gerekend.
